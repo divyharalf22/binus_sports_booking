@@ -294,8 +294,13 @@ function formatHourRange(startHour) {
 
 function formatReadableDate(dateStr) {
   if (!dateStr) return '-';
-  const [y, m, d] = dateStr.split('-').map(Number);
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length < 3 || parts.some((n) => Number.isNaN(n))) {
+    return dateStr;
+  }
+  const [y, m, d] = parts;
   const dt = new Date(Date.UTC(y, m - 1, d));
+  if (Number.isNaN(dt.getTime())) return dateStr;
   return new Intl.DateTimeFormat('id-ID', {
     weekday: 'short',
     day: '2-digit',
@@ -1603,7 +1608,7 @@ function generateFacilityReport(db, reportType, filterValue) {
   let startDate = filterValue;
   let endDate = filterValue;
   let totalDays = 1;
-  let periodLabel = formatReadableDate(filterValue);
+  let periodLabel = reportType === 'daily' ? formatReadableDate(filterValue) : '';
 
   if (reportType === 'monthly') {
     const ym = /^\d{4}-\d{2}$/.test(filterValue)
